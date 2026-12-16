@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3a37">
+<title>Mi micrófono</title>
+<meta name="claude:search" content="Página para usar el celular como micrófono de voz: toma la voz del micrófono del teléfono y la manda, alta y clara, a un parlante conectado por Bluetooth o cable. Tiene un botón grande de encender, volumen alto, corte de ruido y medidor de voz. Parecida a una app de micrófono o megáfono, sin anuncios ni efectos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3a37;--bg2:#0a2a28;--ink:#f3efe6;--soft:#b9cfc9;--acc:#ff7a59;--ok:#9be38f;--line:#ffffff22}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font:800 34px/1.05 Archivo,system-ui,sans-serif;margin:8px 0 4px}
+.sub{color:var(--soft);margin:0 0 18px}
+.stage{display:grid;place-items:center;padding:14px 0 6px}
+#btn{position:relative;width:min(68vw,260px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+ background:radial-gradient(circle at 50% 50%,#1d5651 0 46%,#164743 47% 100%);color:var(--ink);
+ box-shadow:0 0 0 calc(4px + var(--lvl,0)*26px) #ff7a5955,0 10px 40px #0007;transition:box-shadow .06s linear,background .2s}
+#btn.on{background:radial-gradient(circle at 50% 50%,var(--acc) 0 46%,#e2603f 47% 100%)}
+#btn:focus-visible{outline:3px solid var(--ok);outline-offset:6px}
+#btn svg{width:34%;height:auto;display:block;margin:0 auto 6px}
+#btn span{font:800 20px/1 Archivo,sans-serif;display:block}
+.state{margin:16px 0 0;text-align:center;color:var(--soft);min-height:1.5em}
+.state b{color:var(--ink)}
+.meter{height:12px;border-radius:6px;background:var(--bg2);overflow:hidden;margin:14px 0 4px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok) 0 70%,#ffd35a 70% 88%,var(--acc) 88%);transition:width .05s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+section{background:var(--bg2);border-radius:18px;padding:16px 16px 6px;margin-top:18px}
+label{display:block;font-weight:600;margin-bottom:14px}
+label small{float:right;font-weight:400;color:var(--soft)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.warn{border-left:4px solid var(--acc);background:#ff7a5914;padding:12px 14px;border-radius:0 12px 12px 0;margin-top:18px}
+.warn p{margin:0}
+details{margin-top:18px;color:var(--soft)}
+details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:6px}
+.err{color:#ffb4a2}
+.gate{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.gate.open{color:var(--ok)}
+@media(prefers-reduced-motion:reduce){#btn,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mi micrófono</h1>
+<p class="sub">Habla al celular y tu voz sale por el parlante.</p>
+
+<div class="stage">
+ <button id="btn" type="button" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+  <span id="btnTxt">Encender</span>
+ </button>
+ <p class="state" id="state">Toca el botón y da permiso al micrófono.</p>
+ <p class="gate" id="gateS" hidden></p>
+</div>
+
+<div class="meter" aria-hidden="true"><i id="bar"></i></div>
+<div class="meta"><span>Nivel de voz</span><span id="lat">Retraso: —</span></div>
+
+<div class="warn"><p>Aleja el celular del parlante y no lo apuntes hacia él. Si empieza a pitar, baja el volumen o da unos pasos atrás.</p></div>
+
+<section>
+ <label for="vol">Volumen <small id="volV">250 %</small></label>
+ <input id="vol" type="range" min="0" max="1000" step="10" value="250">
+
+ <label for="gate">Corte de ruido cuando no hablas <small id="gateV">Medio</small></label>
+ <input id="gate" type="range" min="0" max="100" step="5" value="45">
+
+ <label class="chk"><input id="ec" type="checkbox"> Si pita, marca esto</label>
+</section>
+
+<details>
+ <summary>Cómo conectarlo al JBL</summary>
+ <ul>
+  <li><b>Con cable USB-C:</b> conecta el celular al puerto USB-C del parlante. Es lo que menos retraso tiene.</li>
+  <li><b>Por Bluetooth:</b> empareja el celular con el parlante como siempre. Funciona, pero tu voz sale con un pequeño retraso, normal en Bluetooth.</li>
+  <li>Deja la pantalla encendida mientras lo usas. La página intenta que no se apague sola.</li>
+  <li>Si sale bajito, sube el volumen del celular y el del parlante antes de subir el de aquí.</li>
+  <li>Habla a un palmo del micrófono del celular, que suele estar abajo, junto al puerto de carga.</li>
+  <li>Si se oye un siseo cuando callas, sube "Corte de ruido". Si te corta el inicio de las palabras, bájalo.</li>
+ </ul>
+</details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const btn=$('btn'),btnTxt=$('btnTxt'),state=$('state'),bar=$('bar'),lat=$('lat'),gateS=$('gateS');
+const vol=$('vol'),gate=$('gate'),ec=$('ec');
+
+let saved={};
+try{saved=JSON.parse(localStorage.getItem('miMicro3')||'{}')}catch(e){}
+const opt=Object.assign({vol:250,gate:45,ec:false},saved);
+vol.value=opt.vol;gate.value=opt.gate;ec.checked=opt.ec;
+const save=()=>{try{localStorage.setItem('miMicro3',JSON.stringify(opt))}catch(e){}};
+
+let ctx=null,stream=null,src=null,nodes=null,raf=0,lock=null,on=false,gateOpen=false,holdUntil=0;
+
+/* Solo voz: mic -> paso alto 100 Hz -> corta siseo -> realce de voz -> puerta de ruido -> volumen -> compresor -> limitador -> salida */
+function build(){
+ const hp=ctx.createBiquadFilter();hp.type='highpass';hp.Q.value=0.7;hp.frequency.value=100;
+ const hp2=ctx.createBiquadFilter();hp2.type='highpass';hp2.Q.value=0.7;hp2.frequency.value=100;
+ const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=0.7;
+ const pres=ctx.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=1;pres.gain.value=4;
+ const an=ctx.createAnalyser();an.fftSize=1024;
+ const gateG=ctx.createGain();gateG.gain.value=0;
+ const gain=ctx.createGain();
+ const comp=ctx.createDynamicsCompressor();
+ comp.threshold.value=-26;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=0.005;comp.release.value=0.2;
+ const make=ctx.createGain();make.gain.value=2;
+ const lim=ctx.createDynamicsCompressor();
+ lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.08;
+ const outAn=ctx.createAnalyser();outAn.fftSize=1024;
+ hp.connect(hp2);hp2.connect(lp);lp.connect(pres);pres.connect(an);pres.connect(gateG);
+ gateG.connect(gain);gain.connect(comp);comp.connect(make);
+ make.connect(lim);
+ lim.connect(outAn);lim.connect(ctx.destination);
+ nodes={hp,hp2,gain,an,outAn,gateG};
+ apply();
+}
+
+const gateDb=()=>-75+gate.value*0.4; /* 0 -> -75 dB (casi apagado), 100 -> -35 dB */
+function gateName(v){return v<10?'Apagado':v<35?'Suave':v<65?'Medio':'Fuerte'}
+
+function apply(){
+ $('volV').textContent=vol.value+' %';$('gateV').textContent=gateName(+gate.value);
+ if(!nodes)return;
+ nodes.gain.gain.setTargetAtTime(vol.value/100,ctx.currentTime,0.03);
+}
+
+async function getMic(){
+ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:ec.checked,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+}
+
+async function start(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  state.innerHTML='<span class="err">Este navegador no deja usar el micrófono aquí. Abre la página desde un enlace https en Chrome o Safari.</span>';return;
+ }
+ state.textContent='Pidiendo permiso…';
+ try{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  await ctx.resume();
+  stream=await getMic();
+ }catch(e){
+  const msg=e&&e.name==='NotAllowedError'?'No diste permiso al micrófono. Actívalo en los ajustes del navegador para esta página y vuelve a intentar.':'No pude abrir el micrófono ('+(e&&e.name||'error')+').';
+  state.innerHTML='<span class="err"></span>';state.firstChild.textContent=msg;return;
+ }
+ if(!nodes)build();
+ src=ctx.createMediaStreamSource(stream);src.connect(nodes.hp);
+ on=true;btn.classList.add('on');btn.setAttribute('aria-pressed','true');btnTxt.textContent='Apagar';
+ state.innerHTML='<b>Encendido.</b> Ya puedes hablar.';gateS.hidden=false;
+ const l=((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000;
+ lat.textContent=l>0?'Retraso: '+Math.round(l)+' ms':'Retraso: —';
+ keepAwake();loop();
+}
+
+function stop(){
+ on=false;cancelAnimationFrame(raf);
+ if(src){src.disconnect();src=null}
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(ctx)ctx.suspend();
+ if(lock){lock.release().catch(()=>{});lock=null}
+ btn.classList.remove('on');btn.setAttribute('aria-pressed','false');btnTxt.textContent='Encender';
+ btn.style.setProperty('--lvl',0);bar.style.width='0';gateS.hidden=true;gateOpen=false;
+ if(nodes)nodes.gateG.gain.value=0;
+ state.textContent='Apagado.';
+}
+
+function rmsDb(an,d){an.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];return 20*Math.log10(Math.sqrt(s/d.length)+1e-8)}
+
+function loop(){
+ const d=new Float32Array(nodes.an.fftSize),d2=new Float32Array(nodes.outAn.fftSize);
+ const tick=()=>{
+  const inDb=rmsDb(nodes.an,d),now=performance.now(),t=ctx.currentTime;
+  /* Puerta de ruido: abre rápido al hablar, espera 300 ms y cierra suave */
+  const thr=gateDb(),off=+gate.value<10;
+  const want=off||inDb>thr||(gateOpen&&inDb>thr-6);
+  if(want)holdUntil=now+300;
+  const open=want||now<holdUntil;
+  if(open!==gateOpen){gateOpen=open;nodes.gateG.gain.cancelScheduledValues(t);nodes.gateG.gain.setTargetAtTime(open?1:0,t,open?0.005:0.08)}
+  gateS.textContent=off?'Corte de ruido apagado':open?'Te escucho':'En silencio, sin ruido de fondo';
+  gateS.className='gate'+(open?' open':'');
+  const v=Math.max(0,Math.min(1,(rmsDb(nodes.outAn,d2)+60)/60));
+  bar.style.width=(v*100).toFixed(1)+'%';btn.style.setProperty('--lvl',v.toFixed(3));
+  raf=requestAnimationFrame(tick);
+ };
+ tick();
+}
+
+async function keepAwake(){
+ try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(on&&document.visibilityState==='visible'){keepAwake();if(ctx)ctx.resume()}});
+
+btn.addEventListener('click',()=>on?stop():start());
+for(const [el,k] of [[vol,'vol'],[gate,'gate']])el.addEventListener('input',()=>{opt[k]=+el.value;save();apply()});
+for(const [el,k] of [[ec,'ec']])el.addEventListener('change',async()=>{opt[k]=el.checked;save();if(on){stop();await start()}});
+apply();
+}
+</script>
+</body>
+</html>
